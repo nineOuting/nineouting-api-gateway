@@ -23,7 +23,7 @@ RUN --mount=type=secret,id=gpr_actor --mount=type=secret,id=gpr_token \
 FROM eclipse-temurin:21-jre-alpine AS run
 
 # Apply the Alpine security fix for CVE-2026-4738 before packaging the application.
-RUN apk upgrade --no-cache zlib
+RUN apk upgrade --no-cache libexpat zlib openssl libssl3 libcrypto3 busybox busybox-binsh ssl_client
 WORKDIR /app
 
 RUN addgroup -S app && adduser -S -G app -H app
