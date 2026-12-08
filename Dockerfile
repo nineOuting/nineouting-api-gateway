@@ -21,6 +21,9 @@ RUN --mount=type=secret,id=gpr_actor --mount=type=secret,id=gpr_token \
 # --- 실행 ---
 # 실행은 Alpine판 JRE: 패키지가 Ubuntu판의 절반이라 보안 검사에 걸릴 거리가 적다 (wget은 busybox로 들어 있다)
 FROM eclipse-temurin:21-jre-alpine AS run
+
+# Apply the Alpine security fix for CVE-2026-4738 before packaging the application.
+RUN apk upgrade --no-cache zlib
 WORKDIR /app
 
 RUN addgroup -S app && adduser -S -G app -H app
