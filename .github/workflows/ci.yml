@@ -1,4 +1,4 @@
-# Build and verify locally, then publish directly to DEV ECR.
+# Build and verify locally, then publish directly to PROD ECR.
 name: CI
 permissions:
   contents: read
@@ -52,7 +52,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   dev-ecr:
-    name: Verify and publish DEV ECR image
+    name: Verify and publish PROD ECR image
     needs: image
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
@@ -62,8 +62,8 @@ jobs:
       id-token: write
     env:
       AWS_REGION: ap-northeast-2
-      EXPECTED_ACCOUNT: '443845329525'
-      TARGET_IMAGE: 443845329525.dkr.ecr.ap-northeast-2.amazonaws.com/nineouting-dev-api-gateway
+      EXPECTED_ACCOUNT: '377426330610'
+      TARGET_IMAGE: 377426330610.dkr.ecr.ap-northeast-2.amazonaws.com/nineouting-prod-api-gateway
       LOCAL_IMAGE: nineouting-verified:local
     steps:
       - uses: actions/checkout@v4
@@ -73,10 +73,10 @@ jobs:
       - name: Load verified image
         run: gunzip -c verified-image.tar.gz | docker load
       - uses: docker/setup-buildx-action@v3
-      - name: Authenticate to DEV with OIDC
+      - name: Authenticate to PROD ECR with OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::443845329525:role/nineouting-dev-api-gateway-github
+          role-to-assume: arn:aws:iam::377426330610:role/nineouting-prod-api-gateway-github
           aws-region: ap-northeast-2
           role-session-name: gha-${{ github.run_id }}
       - name: Check account
@@ -88,7 +88,7 @@ jobs:
           echo "AWS account verified: $account"
       - name: Login to ECR
         uses: aws-actions/amazon-ecr-login@v2
-      - name: Publish and verify exact local image in DEV ECR
+      - name: Publish and verify exact local image in PROD ECR
         id: publish
         run: bash .github/scripts/publish-dev-ecr.sh
       - name: Save verified image reference
@@ -115,7 +115,7 @@ jobs:
       cancel-in-progress: false
     env:
       AWS_REGION: ap-northeast-2
-      TARGET_IMAGE: 443845329525.dkr.ecr.ap-northeast-2.amazonaws.com/nineouting-dev-api-gateway
+      TARGET_IMAGE: 377426330610.dkr.ecr.ap-northeast-2.amazonaws.com/nineouting-prod-api-gateway
     steps:
       - uses: actions/checkout@v4
         with:
@@ -124,10 +124,10 @@ jobs:
         with:
           name: dev-ecr-image-${{ github.run_id }}-${{ github.run_attempt }}
           path: verified-image
-      - name: Authenticate to DEV with OIDC
+      - name: Authenticate to PROD ECR with OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::443845329525:role/nineouting-dev-api-gateway-github
+          role-to-assume: arn:aws:iam::377426330610:role/nineouting-prod-api-gateway-github
           aws-region: ap-northeast-2
           role-session-name: gha-release-${{ github.run_id }}
       - name: 버전 태그와 사전 릴리스
